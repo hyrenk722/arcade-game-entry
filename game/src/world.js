@@ -61,7 +61,7 @@ export function createWorld(seed) {
   };
 }
 
-export function buildStars(random) {
+function buildStars(random) {
   const stars = [];
   for (let i = 0; i < 90; i += 1) {
     stars.push({
@@ -246,11 +246,15 @@ export function updateWorld(world, input, audio, deltaMs) {
   if (world.phase !== 'playing') return;
 
   // The keeper answers in the same frame: keys slide it, the mouse
-  // pulls it straight to the pointer.
-  if (input.mouseX !== null && input.mouseDown) {
-    world.keeperTargetX = input.mouseX - KEEPER_WIDTH / 2;
-  } else if (input.mouseX !== null && Math.abs(input.mouseX - (world.keeperX + KEEPER_WIDTH / 2)) > 4) {
-    world.keeperTargetX = input.mouseX - KEEPER_WIDTH / 2;
+  // pulls it straight to the pointer — but only while the pointer is
+  // moving or held. A stale mouse position must never fight the keys:
+  // after 300 ms without a move, the keys own the keeper alone.
+  const mouseFresh = input.mouseDown || (performance.now() - input.mouseMoveAt < 300);
+  if (mouseFresh && input.mouseX !== null) {
+    const centre = world.keeperX + KEEPER_WIDTH / 2;
+    if (Math.abs(input.mouseX - centre) > 4) {
+      world.keeperTargetX = input.mouseX - KEEPER_WIDTH / 2;
+    }
   }
   if (input.left) {
     world.keeperX -= KEEPER_SPEED * dt;

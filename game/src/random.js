@@ -12,10 +12,6 @@ export function mulberry32(seed) {
   };
 }
 
-export function pickFrom(random, list) {
-  return list[Math.floor(random() * list.length)];
-}
-
 export function rangeBetween(random, low, high) {
   return low + random() * (high - low);
 }

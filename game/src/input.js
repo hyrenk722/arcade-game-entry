@@ -12,6 +12,7 @@ export function createInput(canvas) {
     restartQueued: false,
     mouseX: null,
     mouseDown: false,
+    mouseMoveAt: 0,
     muted: false,
   };
 
@@ -56,10 +57,12 @@ export function createInput(canvas) {
 
   canvas.addEventListener('pointermove', (event) => {
     input.mouseX = canvasX(event.clientX);
+    input.mouseMoveAt = performance.now();
   });
 
   canvas.addEventListener('pointerdown', (event) => {
     input.mouseX = canvasX(event.clientX);
+    input.mouseMoveAt = performance.now();
     input.mouseDown = true;
     input.flareQueued = true;
     input.startQueued = true;
