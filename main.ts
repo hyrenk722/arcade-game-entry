@@ -36,7 +36,10 @@ function listTree(root: string, prefix = ''): string[] {
   return found;
 }
 
-function preflightChecks(): string[] {
+// Every check the hand-in needs, in one place: the game page exists,
+// the screenshots are 3 or 4 in-range images with gate-safe names,
+// and game/ stays under the entry cap. An empty list means go.
+function validate(): string[] {
   const problems: string[] = [];
   const gameDir = join(here, 'game');
   if (!existsSync(join(gameDir, 'index.html'))) {
@@ -65,11 +68,7 @@ function preflightChecks(): string[] {
   return problems;
 }
 
-const problems = preflightChecks();
-if (problems.length > 0) {
-  for (const problem of problems) console.error(`main.ts: ${problem}`);
-  process.exitCode = 1;
-} else {
+function handIn(): void {
   mkdirSync(outDir, { recursive: true });
   cpSync(join(here, 'game'), join(outDir, 'game'), { recursive: true });
   mkdirSync(join(outDir, 'screenshots'), { recursive: true });
@@ -87,4 +86,12 @@ if (problems.length > 0) {
       throw err;
     }
   }
+}
+
+const problems = validate();
+if (problems.length > 0) {
+  for (const problem of problems) console.error(`main.ts: ${problem}`);
+  process.exitCode = 1;
+} else {
+  handIn();
 }
